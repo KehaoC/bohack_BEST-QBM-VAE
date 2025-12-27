@@ -29,7 +29,12 @@ from utils.data_loader import (
     classification_scores,
     save_result,
 )
-from samplers import SimulatedAnnealingOptimizer
+
+# 使用真实的 kaiwu SDK 求解器
+import kaiwu as kw
+from kaiwu.classical import SimulatedAnnealingOptimizer
+from kaiwu.cim import CIMOptimizer, PrecisionReducer
+from samplers.hybrid_sampler import HybridQuantumSampler
 
 
 def parse_args():
@@ -85,6 +90,10 @@ def parse_args():
     # SA sampler parameters
     parser.add_argument("-sa_num_sweeps", type=int, default=1000, help="SA sweeps")
     parser.add_argument("-sa_num_reads", type=int, default=1, help="SA reads")
+
+    # Quantum solver parameters
+    parser.add_argument("-use_quantum", action="store_true", help="Use real quantum hardware (CIMOptimizer)")
+    parser.add_argument("-task_prefix", type=str, default="qbm_bivae_cpi", help="Task name prefix for CIM")
 
     return parser.parse_known_args()[0]
 
@@ -242,12 +251,30 @@ def main():
     compound_encoder_structure = [protein_nums] + params.encoder_structure
     protein_encoder_structure = [compound_nums] + params.encoder_structure
 
-    # Create SA sampler
-    print("Creating Simulated Annealing sampler...")
-    sampler = SimulatedAnnealingOptimizer(
-        size_limit=params.sa_num_reads,
-        num_sweeps=params.sa_num_sweeps,
-    )
+    # 初始化 kaiwu SDK 授权
+    print("Initializing kaiwu SDK license...")
+    kw.license.init("130360330730622978", "C7wxAiYIfEQivH6HaCKwWIhmltX51l")
+
+    # Create sampler (使用真实的 kaiwu 求解器)
+    sa_sampler = SimulatedAnnealingOptimizer()
+
+    if params.use_quantum:
+        print("Creating kaiwu CIMOptimizer (Real Quantum Hardware - CPQC-550)...")
+        # 设置中间文件保存路径
+        checkpoint_dir = os.path.join(save_path, "quantum_checkpoints")
+        os.makedirs(checkpoint_dir, exist_ok=True)
+        kw.common.CheckpointManager.save_dir = checkpoint_dir
+        print(f"Checkpoint directory: {checkpoint_dir}")
+        # 使用 PrecisionReducer 包装 CIMOptimizer 以处理精度问题
+        # 降低精度到 4 bits 以适应量子硬件限制
+        cim_optimizer = CIMOptimizer(task_name_prefix=params.task_prefix, wait=True, interval=1)
+        cim_with_precision = PrecisionReducer(cim_optimizer, precision=4, target_bits=500)
+        # 使用混合采样器，配额用完后自动回退到 SA
+        sampler = HybridQuantumSampler(cim_with_precision, sa_sampler)
+        print("Using Hybrid Sampler: Quantum CIM + SA fallback!")
+    else:
+        print("Creating kaiwu SimulatedAnnealingOptimizer...")
+        sampler = sa_sampler
 
     # Create QBM-BiVAE model
     print("Creating QBM-BiVAE model...")
@@ -293,13 +320,24 @@ def main():
 
     # Print final results
     print("\n" + "=" * 60)
-    print("FINAL RESULTS (QBM-BiVAE-CPI)")
+    solver_type = "Quantum CIM (Hybrid)" if params.use_quantum else "Simulated Annealing"
+    print(f"FINAL RESULTS (QBM-BiVAE-CPI with {solver_type})")
     print("=" * 60)
     text = f"AUC: {res[0]}, F1: {res[1]}, AUPR: {res[2]}, Precision: {res[3]}, Recall: {res[4]}"
     print(text)
     print(f"QBM-BiVAE training time: {bivae_time:.2f}s")
     print(f"CPI training time: {cpi_time:.2f}s")
     print(f"Total time: {bivae_time + cpi_time:.2f}s")
+
+    # Print hybrid sampler statistics if using quantum
+    if params.use_quantum and hasattr(sampler, 'get_stats'):
+        stats = sampler.get_stats()
+        print(f"\n[Hybrid Sampler Statistics]")
+        print(f"  Quantum CIM calls: {stats['quantum_calls']}")
+        print(f"  Simulated Annealing calls: {stats['sa_calls']}")
+        print(f"  Total sampling calls: {stats['total_calls']}")
+        save_result(save_path, filename, f"Quantum calls: {stats['quantum_calls']}, SA calls: {stats['sa_calls']}")
+
     save_result(save_path, filename, "\n" + "=" * 60)
     save_result(save_path, filename, "FINAL RESULTS")
     save_result(save_path, filename, text)
