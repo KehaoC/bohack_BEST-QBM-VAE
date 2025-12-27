@@ -1,0 +1,38 @@
+Train auc:0.95496, f1:0.919384, aupr:0.946786, precision:0.911701, recall:0.927199
+Dev auc:0.990824, f1:0.967096, aupr:0.991723, precision:0.949438, recall:0.985423
+Test auc:0.987643, f1:0.957055, aupr:0.985075, precision:0.925816, recall:0.990476
+epoch1 loss:85.26064718220536
+Train auc:0.995762, f1:0.980929, aupr:0.995904, precision:0.982931, recall:0.978936
+Dev auc:0.99699, f1:0.986938, aupr:0.997528, precision:0.982659, recall:0.991254
+Test auc:0.996691, f1:0.982677, aupr:0.996057, precision:0.975, recall:0.990476
+epoch2 loss:28.42503210145969
+
+============================================================
+FINAL RESULTS
+AUC: 0.996691, F1: 0.982677, AUPR: 0.996057, Precision: 0.975, Recall: 0.990476
+Total time: 131.74s
+Train auc:0.946699, f1:0.878915, aupr:0.955312, precision:0.909486, recall:0.850333
+Dev auc:0.972356, f1:0.925926, aupr:0.976003, precision:0.905292, recall:0.947522
+Test auc:0.971811, f1:0.917431, aupr:0.970543, precision:0.884956, recall:0.952381
+epoch1 loss:100.94993871930915
+Train auc:0.990283, f1:0.962384, aupr:0.992012, precision:0.96997, recall:0.954915
+Dev auc:0.988097, f1:0.955903, aupr:0.989597, precision:0.933333, recall:0.979592
+Test auc:0.992886, f1:0.960123, aupr:0.992063, precision:0.928783, recall:0.993651
+epoch2 loss:45.53896029300334
+Train auc:0.998631, f1:0.989084, aupr:0.998881, precision:0.990367, recall:0.987805
+Dev auc:0.99549, f1:0.981022, aupr:0.995946, precision:0.982456, recall:0.979592
+Test auc:0.996608, f1:0.973144, aupr:0.995997, precision:0.968553, recall:0.977778
+epoch3 loss:18.398826549501432
+Train auc:0.999875, f1:0.995194, aupr:0.999896, precision:0.995562, recall:0.994826
+Dev auc:0.996057, f1:0.979532, aupr:0.996484, precision:0.982405, recall:0.976676
+Test auc:0.996856, f1:0.976228, aupr:0.996308, precision:0.974684, recall:0.977778
+epoch4 loss:7.952286042979551
+Train auc:0.999987, f1:0.998707, aupr:0.999989, precision:0.998522, recall:0.998891
+Dev auc:0.996204, f1:0.98091, aupr:0.99662, precision:0.988166, recall:0.973761
+Test auc:0.996846, f1:0.979398, aupr:0.996233, precision:0.977848, recall:0.980952
+epoch5 loss:4.046036567813605
+
+============================================================
+FINAL RESULTS
+AUC: 0.996846, F1: 0.979398, AUPR: 0.996233, Precision: 0.977848, Recall: 0.980952
+Total time: 350.64s
